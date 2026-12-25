@@ -1,0 +1,245 @@
+.navbar {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  translate: -50%;
+  width: min(91%, 1360px);
+  height: 74px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px 0 26px;
+  border-radius: 60px;
+  z-index: 50;
+  font-size: 15px;
+  font-weight: 650;
+  transition: all 0.5s var(--ease);
+}
+.scrolled .navbar {
+  width: min(87%, 1240px);
+  top: 12px;
+  height: 64px;
+  background-color: #ffffffa6;
+  backdrop-filter: blur(28px);
+  box-shadow:
+    var(--shadow),
+    0 12px 40px #27338612;
+}
+.progress {
+  position: absolute;
+  bottom: -1px;
+  left: 4%;
+  height: 2px;
+  background: var(--primary);
+  width: 92%;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.brand,
+.controls,
+.command,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font: 720 22px var(--display);
+  letter-spacing: -0.05em;
+}
+.mark {
+  width: 44px;
+  color: var(--primary);
+  overflow: visible;
+}
+nav {
+  position: relative;
+  gap: 1px;
+}
+nav:before {
+  content: '';
+  position: absolute;
+  width: var(--width);
+  left: var(--left);
+  height: 42px;
+  border-radius: 40px;
+  background: linear-gradient(120deg, #eceaff, #dce7ff);
+  box-shadow: inset 0 1px 3px #533eb312;
+  transition: all 0.45s var(--ease);
+}
+nav a {
+  position: relative;
+  padding: 12px clamp(10px, 1.15vw, 21px);
+  line-height: 22px;
+}
+nav a[aria-current],
+nav a:hover,
+.command:hover {
+  color: var(--primary);
+}
+nav a > span {
+  display: block;
+  overflow: hidden;
+}
+nav span span {
+  display: block;
+  transition: transform 0.36s var(--ease);
+}
+nav span span:after {
+  content: attr(data-text);
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+nav a:hover span span {
+  transform: translateY(-100%);
+}
+nav span span {
+  position: relative;
+}
+.controls .action {
+  font-size: 15px;
+  min-height: 46px;
+  padding: 0 21px;
+}
+.command {
+  height: 44px;
+  font-size: 13px;
+  gap: 6px;
+  padding: 0 10px;
+  color: var(--text-secondary);
+}
+.command span,
+.palette label button {
+  background: #ffffff80;
+  border: 1px solid #dfe2f0;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.toggle {
+  display: none;
+}
+.palette {
+  width: min(92vw, 550px);
+  background-color: #ffffffe6;
+}
+.palette > div {
+  padding: 18px;
+}
+.palette label,
+.palette [role='option'] {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+}
+.palette input {
+  border: 0;
+  background: none;
+  flex: 1;
+}
+.palette #commands {
+  overflow: auto;
+  max-height: 46dvh;
+  padding: 8px 0;
+  margin: 10px 0;
+  border-block: 1px solid var(--border-subtle);
+}
+.palette [role='option'] {
+  width: 100%;
+  justify-content: space-between;
+  font-size: 16px;
+  border-radius: 12px;
+}
+.palette [aria-selected='true'] {
+  background: var(--surface-lavender);
+  color: var(--primary-hover);
+}
+.palette small {
+  color: var(--text-secondary);
+}
+@media (max-width: 1150px) {
+  .command span {
+    display: none;
+  }
+  .navbar {
+    font-size: 14px;
+    padding-inline: 17px;
+  }
+  .scrolled .navbar {
+    width: 93%;
+  }
+}
+@media (max-width: 999px) {
+  .navbar,
+  .scrolled .navbar {
+    top: 12px;
+    height: 64px;
+    width: 94%;
+    gap: 6px;
+    padding-inline: 14px;
+  }
+  .controls {
+    margin-left: auto;
+    gap: 0;
+  }
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    order: 3;
+  }
+  nav {
+    display: none;
+    position: absolute;
+    top: 72px;
+    right: 0;
+    background: #fffffff7;
+    border: 1px solid white;
+    box-shadow: var(--shadow);
+    border-radius: 24px;
+    padding: 15px;
+    width: min(320px, 93vw);
+    max-height: 75dvh;
+    overflow: auto;
+  }
+  .toggle[aria-expanded='true'] + nav {
+    display: grid;
+  }
+  nav:before {
+    display: none;
+  }
+  nav a[aria-current] {
+    background: var(--surface-lavender);
+    border-radius: 30px;
+  }
+  nav a {
+    font-size: 17px;
+    padding-left: 20px;
+  }
+  .controls .action {
+    font-size: 14px;
+    min-height: 42px;
+    padding: 0 15px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 4px;
+  }
+  .mark {
+    width: 39px;
+  }
+  .command {
+    width: 44px;
+    justify-content: center;
+  }
+}
+@media (max-width: 520px) {
+  .navbar .brand span {
+    display: none;
+  }
+  .navbar .action {
+    min-height: 40px;
+  }
+}

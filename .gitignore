@@ -1,0 +1,16 @@
+/_private/
+/PORTFOLIO-PROMPTS.md
+/node_modules/
+/dist/
+/.vite/
+.env
+.env.*
+*.log
+.DS_Store
+/Ramesh-Portfolio-Guide.html
+
+/Ramesh-Portfolio-Starter/
+/public/ramesh-r-resume.pdf
+*.pem
+*.key
+*.pfx
