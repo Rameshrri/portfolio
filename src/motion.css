@@ -29,26 +29,16 @@
   }
 }
 @keyframes fly {
-  40% {
-    background: #fffc;
-    box-shadow: var(--shadow);
-  }
-  70% {
+  from {
     transform: scale(2);
-    background: #fffc;
-    box-shadow: var(--shadow);
   }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(1);
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(var(--scale));
   }
 }
 @keyframes lift {
-  0%,
-  68% {
-    clip-path: inset(0);
-  }
-  100% {
-    clip-path: inset(0 0 100%);
+  to {
+    transform: translateY(-101%);
   }
 }
 @keyframes trace {
@@ -92,12 +82,6 @@
     transform: translateX(-50%);
   }
 }
-@keyframes slide {
-  from {
-    opacity: 0;
-    transform: translateY(-15px);
-  }
-}
 @keyframes signal {
   50% {
     fill: var(--accent-cyan);
@@ -132,7 +116,7 @@
   background:
     radial-gradient(circle at 30% 34%, #e3f1ff, transparent 48%),
     linear-gradient(150deg, #fff, #f3eeff);
-  animation: lift 1.1s var(--smooth) both;
+  animation: lift 0.38s 0.69s var(--smooth) both;
 }
 .fly {
   position: relative;
@@ -142,7 +126,27 @@
   place-items: center;
   transform: scale(2);
   border-radius: 11px;
-  animation: fly 1.1s var(--ease) both;
+  animation: fly 0.38s 0.72s var(--smooth) both;
+}
+.fly::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fffc;
+  box-shadow: var(--shadow);
+  z-index: -1;
+  animation: shine 0.45s 0.38s both;
+}
+@keyframes shine {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  75% {
+    opacity: 1;
+  }
 }
 .fly .mark {
   width: 48px;
@@ -180,10 +184,10 @@
   text-align: center;
   overflow: hidden;
   font: 650 25px var(--display);
-  animation: vanish 0.15s 0.76s forwards;
+  animation: vanish 0.11s 0.69s forwards;
 }
 .signature div {
-  animation: rise 0.3s 0.45s var(--ease) both;
+  animation: rise 0.23s 0.39s var(--ease) both;
 }
 .signature small {
   display: block;
@@ -192,39 +196,27 @@
     sans-serif;
   margin-top: 6px;
 }
-body:has(.intro) {
+.opening {
   --delay: 0.76s;
 }
 body:has(.intro) .navbar .mark {
   opacity: 0;
 }
 @keyframes portrait-enter {
-  from {scale:.97}
-}
-.art {animation:portrait-enter .55s var(--ease) both}
-body:has(.intro) .art,
-body:has(.intro) .lead .actions > * {
-  animation-delay: 0.77s;
-}
-body:has(.intro) .float {
-  animation: float-in 0.46s 0.84s var(--ease) both;
-}
-@keyframes float-in {
   from {
-    scale: 0.8;
-    opacity: 0;
+    scale: 0.97;
   }
 }
-
-.navbar {
-  animation: slide 0.34s var(--ease) var(--delay, 0s) both;
+.art {
+  animation: portrait-enter 0.55s var(--ease) both;
+}
+.opening .art {
+  animation-delay: 0.72s;
 }
 h1 > span > span {
   animation: rise var(--enter) var(--ease) var(--delay, 0s) both;
 }
-h1 > span + span > span,
-.art,
-.lead .actions > * {
+h1 > span + span > span {
   animation-delay: calc(var(--delay, 0s) + 0.07s);
 }
 .role em {
@@ -240,6 +232,9 @@ nav a,
 .palette [role='option'] {
   animation: settle 0.42s var(--ease) both;
 }
+.lead .actions > * {
+  animation-delay: var(--delay, 0s);
+}
 .lead .actions > :last-child {
   animation-delay: calc(var(--delay, 0s) + 0.15s);
 }
@@ -248,7 +243,9 @@ nav a,
   animation-delay: var(--delay, 0s);
 }
 .float {
-  animation: hover var(--float) ease-in-out infinite;
+  animation:
+    hover var(--float) ease-in-out var(--phase, 0s) infinite,
+    settle 0.42s var(--ease) var(--delay, 0s) backwards;
 }
 .neural circle {
   animation: signal 0.7s both;
@@ -262,7 +259,11 @@ nav a,
 }
 .track.paused,
 .ribbon:hover .track,
-.away *,
+.away .float,
+.away .track,
+.away .status,
+.away .badge i,
+.away .pipeline path,
 .hidden * {
   animation-play-state: paused !important;
 }
@@ -276,12 +277,12 @@ nav a,
 .book.seen {
   animation: settle var(--enter) var(--ease) both;
 }
-.seen h2 span,
-.seen h2 em,
-.seen > span {
+[data-reveal] h2 span,
+[data-reveal] h2 em,
+p[data-reveal] > span {
   display: inline-block;
 }
-.seen > span {
+p[data-reveal] > span {
   margin-right: 0.245em;
 }
 .seen .keyword {
@@ -311,16 +312,28 @@ nav a,
     animation: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
-  .art .front {
-    translate: 0 calc(var(--scroll, 0) * 0.018px);
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1000px) and (pointer: fine) {
+    @keyframes drift {
+      to {
+        translate: 0 var(--distance);
+      }
+    }
+    .disc {
+      --distance: 22px;
+    }
+    .art .front {
+      --distance: 12px;
+    }
+    .art .glint {
+      --distance: -18px;
+    }
+    .art :is(.disc, .front, .glint) {
+      animation: drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100vh;
+    }
   }
-  .art .glint {
-    translate: 0 calc(var(--scroll, 0) * -0.035px);
-  }
-}
-.reduce .art :is(.front, .glint) {
-  translate: 0;
 }
 
 .seen h2 em,
@@ -414,8 +427,46 @@ nav a,
     animation: none !important;
     transition: none !important;
   }
-  #root .fallback {visibility:visible}
+  #root .fallback {
+    visibility: visible;
+  }
   .intro {
     display: none;
+  }
+}
+
+@media (pointer: coarse), (max-width: 999px), (update: slow) {
+  .float.glass,
+  .tile,
+  .usage.glass,
+  .terminal.glass,
+  .action.glass,
+  .badge.glass,
+  .ribbon button.glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #ffffffd9;
+  }
+  .photo img {
+    filter: none;
+  }
+  .orbit ellipse {
+    animation: none;
+  }
+  .seen > span,
+  .seen .tile,
+  .book.seen,
+  .projects .preview {
+    animation: none;
+  }
+  .seen .keyword {
+    animation: none;
+  }
+  .badge i,
+  .status {
+    animation: none;
+  }
+  .track {
+    animation-duration: 70s;
   }
 }

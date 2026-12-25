@@ -13,17 +13,33 @@
   z-index: 50;
   font-size: 15px;
   font-weight: 650;
-  transition: all 0.5s var(--ease);
+  transition:
+    width 0.35s var(--ease),
+    height 0.35s var(--ease),
+    top 0.35s var(--ease),
+    background-color 0.25s;
 }
-.scrolled .navbar {
+.navbar.scrolled {
   width: min(87%, 1240px);
   top: 12px;
   height: 64px;
   background-color: #ffffffa6;
-  backdrop-filter: blur(28px);
+
   box-shadow:
     var(--shadow),
     0 12px 40px #27338612;
+}
+.navbar.glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@media (pointer: coarse), (max-width: 999px), (update: slow) {
+  .navbar.glass,
+  .navbar.glass.scrolled {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #fffffff2;
+  }
 }
 .progress {
   position: absolute;
@@ -32,7 +48,7 @@
   height: 2px;
   background: var(--primary);
   width: 92%;
-  transform: scaleX(var(--progress, 0));
+  transform: scaleX(0);
   transform-origin: left;
 }
 .brand,
@@ -166,13 +182,13 @@ nav span span {
     font-size: 14px;
     padding-inline: 17px;
   }
-  .scrolled .navbar {
+  .navbar.scrolled {
     width: 93%;
   }
 }
 @media (max-width: 999px) {
   .navbar,
-  .scrolled .navbar {
+  .navbar.scrolled {
     top: 12px;
     height: 64px;
     width: 94%;
@@ -241,5 +257,21 @@ nav span span {
   }
   .navbar .action {
     min-height: 40px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes reading {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .progress,
+  .reduce .progress {
+    animation: reading linear both !important;
+    animation-timeline: scroll(root block) !important;
   }
 }

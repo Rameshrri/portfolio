@@ -6,7 +6,6 @@ import { About, Experience, Skills, Education } from './components/Resume'
 import { Projects } from './components/Projects'
 import { Contact } from './components/Contact'
 import { portfolio } from './data/portfolio'
-import { useSections } from './useSections'
 import './motion.css'
 
 const system = matchMedia('(prefers-reduced-motion: reduce)')
@@ -26,12 +25,15 @@ function firstVisit() {
 }
 
 export default function App() {
-  const current = useSections()
   const [intro, play] = useState(firstVisit)
+  const [delayedEntrance, delay] = useState(intro)
   const [reduce, set] = useState(reduced)
   const [message, show] = useState('')
   const timer = useRef(0)
-  const end = useCallback(() => play(false), [])
+  const end = useCallback((skipped = false) => {
+    if (skipped) delay(false)
+    play(false)
+  }, [])
   useEffect(() => {
     try {
       sessionStorage.rr = '1'
@@ -76,7 +78,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Navigation current={current} egg={egg}>
+      <Navigation egg={egg}>
         <Palette
           reduce={reduce}
           toggle={toggle}
@@ -84,7 +86,7 @@ export default function App() {
           replay={() => (reduce ? notify('Restore motion to replay the intro.') : play(true))}
         />
       </Navigation>
-      <main id="main" tabIndex={-1}>
+      <main className={delayedEntrance ? 'opening' : undefined} id="main" tabIndex={-1}>
         <Introduction copy={copy} />
         <TechnologyRibbon />
         <About />

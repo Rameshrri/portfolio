@@ -333,7 +333,7 @@ body:has(dialog[open]) {
 
 @media (update: slow) {
   .glass,
-  .scrolled .navbar {
+  .navbar.scrolled {
     background: #fffffff2;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

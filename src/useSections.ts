@@ -18,20 +18,30 @@ export function useSections() {
   }, [])
 
   useEffect(() => {
-    const sections = [...document.querySelectorAll<HTMLElement>('main > section')]
+    const sections = [...document.querySelectorAll<HTMLElement>('main > section')].reverse()
+    const progress = document.querySelector<HTMLElement>('.progress')!
+    const navbar = document.querySelector<HTMLElement>('.navbar')!
+    const nativeProgress = CSS.supports('animation-timeline: scroll()')
     let frame = 0
+    let previous = ''
     function measure() {
       frame = 0
-      const root = document.documentElement
-      root.style.setProperty('--progress', String(scrollY / (root.scrollHeight - innerHeight)))
-      root.style.setProperty('--scroll', String(Math.min(scrollY, innerHeight)))
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 3
-      const visible = sections
-        .filter((s) => s.getBoundingClientRect().top < innerHeight * 0.34)
-        .at(-1)
+      // Read layout before changing any styles. Keep scroll updates local to the header.
+      const y = window.scrollY
+      const height = window.innerHeight
+      const limit = Math.max(1, document.documentElement.scrollHeight - height)
+      const visible = sections.find(
+        (section) => section.getBoundingClientRect().top < height * 0.34,
+      )
       const active = visible?.id === 'education' ? 'skills' : visible?.id
-      setCurrent(atEnd ? 'contact' : (active ?? 'home'))
-      document.documentElement.classList.toggle('scrolled', scrollY > 44)
+      const next = y >= limit - 3 ? 'contact' : (active ?? 'home')
+      if (!nativeProgress)
+        progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, y / limit)) + ')'
+      navbar.classList.toggle('scrolled', y > 44)
+      if (previous !== next) {
+        previous = next
+        setCurrent(next)
+      }
     }
     function update() {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -58,17 +68,24 @@ export function useSections() {
     measure()
     addEventListener('scroll', update, { passive: true })
     addEventListener('resize', update)
+    const resize = new ResizeObserver(update)
+    resize.observe(document.body)
     const observer =
       window.IntersectionObserver &&
       new IntersectionObserver((entries) => {
         for (const entry of entries) {
+          if (entry.target.hasAttribute('data-reveal')) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('seen')
+              observer.unobserve(entry.target)
+            }
+            continue
+          }
           entry.target.classList.toggle('away', !entry.isIntersecting)
-          if (!entry.isIntersecting) continue
-          entry.target.classList.add('seen')
         }
       })
     document
-      .querySelectorAll('[data-reveal],#home,.ribbon,#about,#contact,.projects article,.badge')
+      .querySelectorAll('[data-reveal],#home,.ribbon,#about,.projects article')
       .forEach((el) => observer?.observe(el))
     return () => {
       clearInterval(timer)
@@ -76,6 +93,7 @@ export function useSections() {
       removeEventListener('scroll', update)
       removeEventListener('resize', update)
       cancelAnimationFrame(frame)
+      resize.disconnect()
       observer?.disconnect()
     }
   }, [])

@@ -1,3 +1,4 @@
+import { useSections } from '../useSections'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { portfolio, sections } from '../data/portfolio'
@@ -27,15 +28,8 @@ export function Brand({ egg }: { egg: () => void }) {
   )
 }
 
-export function Navigation({
-  current,
-  children,
-  egg,
-}: {
-  current: string
-  children: ReactNode
-  egg: () => void
-}) {
+export function Navigation({ children, egg }: { children: ReactNode; egg: () => void }) {
+  const current = useSections()
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState('')
   const toggle = useRef<HTMLButtonElement>(null)

@@ -150,7 +150,7 @@ h1 > span:first-child {
     inset 10px 15px 34px #ffffffbd,
     inset -7px -7px 22px #6b68ff42,
     0 22px 65px #4656ce28;
-  transform: translateY(calc(var(--scroll, 0) * 0.03px));
+
 }
 .disc:before,
 .disc:after {
@@ -215,7 +215,7 @@ h1 > span:first-child {
   top: 27%;
   rotate: 12deg;
   color: var(--primary);
-  animation-delay: -3s !important;
+  --phase: -3s;
 }
 .neural:hover {
   rotate: 0deg;
@@ -230,7 +230,7 @@ h1 > span:first-child {
   padding: 13px 17px;
   font: 600 clamp(11px, 1vw, 16px)/1.6 monospace;
   color: #293d78;
-  animation-delay: -6s !important;
+  --phase: -6s;
   background-color: #ffffff80;
 }
 .code i,

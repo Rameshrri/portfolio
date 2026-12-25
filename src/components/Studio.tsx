@@ -20,26 +20,41 @@ export function Mark() {
   )
 }
 
-export function Intro({ end }: { end: () => void }) {
+export function Intro({ end }: { end: (skipped?: boolean) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const box = document.querySelector('.navbar .mark')!.getBoundingClientRect()
     const el = ref.current!
-    const header = document.querySelector('.navbar')!
-    const offset = new DOMMatrix(getComputedStyle(header).transform).m42
-    el.style.setProperty('--dx', box.left + box.width / 2 - innerWidth / 2 + 'px')
-    el.style.setProperty('--dy', box.top - offset + box.height / 2 - innerHeight / 2 + 'px')
-    const timer = setTimeout(end, 1100)
-    const events = ['keydown', 'pointerdown', 'wheel', 'touchstart']
-    events.forEach((e) => window.addEventListener(e, end, true))
+    const mark = document.querySelector('.navbar .mark')!
+    function position() {
+      const box = mark.getBoundingClientRect()
+      el.style.setProperty('--dx', box.left + box.width / 2 - el.clientWidth / 2 + 'px')
+      el.style.setProperty('--dy', box.top + box.height / 2 - el.clientHeight / 2 + 'px')
+      el.style.setProperty('--scale', String(box.width / 48))
+    }
+    position()
+    const skip = () => end(true)
+    // Guard against interrupted animations, including background tabs.
+    const timer = window.setTimeout(skip, 1400)
+    const events = ['keydown', 'pointerdown', 'wheel', 'touchstart', 'hashchange', 'pagehide']
+    events.forEach((event) =>
+      window.addEventListener(event, skip, { capture: true, passive: true }),
+    )
+    window.addEventListener('resize', position)
     return () => {
       clearTimeout(timer)
-      events.forEach((e) => window.removeEventListener(e, end, true))
+      events.forEach((event) => window.removeEventListener(event, skip, true))
+      window.removeEventListener('resize', position)
     }
   }, [end])
   return (
     <div className="intro" ref={ref} aria-hidden="true">
-      <div className="fly">
+      <div
+        className="fly"
+        onAnimationEnd={(event) => {
+          // The glass highlight finishes on ::before and shares the same event target.
+          if (event.target === event.currentTarget && !event.pseudoElement) end()
+        }}
+      >
         <Mark />
         <i style={{ offsetPath: 'path("' + stroke + '")' }} />
       </div>

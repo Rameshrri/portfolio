@@ -208,13 +208,19 @@ export function TechnologyRibbon() {
   const track = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = track.current!
+    let animation: Animation | undefined
+    let lastUpdate = 0
     let last = scrollY,
       timer = 0
     function speed() {
       if (!el.getAnimations || el.parentElement?.classList.contains('away')) return
-      const a = el.getAnimations()[0]
+      const now = performance.now()
+      if (now - lastUpdate < 90) return
+      lastUpdate = now
+      if (!animation || animation.playState === 'idle') animation = el.getAnimations()[0]
+      const a = animation
       if (!a?.updatePlaybackRate) return
-      a.updatePlaybackRate(1 + Math.min(1.5, Math.abs(scrollY - last) / 55))
+      a.updatePlaybackRate(1 + Math.min(1.5, Math.abs(scrollY - last) / 280))
       last = scrollY
       clearTimeout(timer)
       timer = window.setTimeout(() => a.updatePlaybackRate(1), 160)
